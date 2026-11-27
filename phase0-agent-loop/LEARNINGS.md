@@ -5,10 +5,26 @@ If you can't answer something, that's the part to ask about.
 
 ## Step 1: the first call
 - What is `content`, and why is it a list instead of a string?
+Content holds the response from the LLM model. It is an array of message blocks wherein each message block contains a particular type of content like text, tool usage etc.
+
+It is a list since the each content is an object and there can be more than one type of object. For example, an object for text, an object for tool use, an object for thinking. And these can be sent together as part of the content array at once.
+
 - What values can `stop_reason` have? Which one will matter most for an agent, and why?
+1. end_turn - natural stoppage. The response was complete
+2. pause_turn - turn took too long and paused.
+3. max_tokens - model response exceeded provided max_tokens limit
+4. stop_sequence - one of the user provided stop sequences is hit
+5. refusal - stopped due to a potential policy violation
+6. tool_use - Model stopped to request one or more tools. This matters the most to an agent as the model provides the tool_use content that the agent can use to invoke the specific tools and send the response back to the model for further processing.
+7. model_context_window_exceeded - model's context window has exceeded and stopped
+
 - What does `usage` count? Why will it grow on every turn of a loop?
+usage determines the model usage wrt tokens. It is not only limited to user's input and api response tokens as there will be other processes like caching tokens that are also counted for the usage and billing purposes.
+The model is stateless i.e. it doesn't store previous conversation. So, we need to send the previous conversation as input in every consecutive model invocation. Hence, the input tokens increase in each turn and the usage count as well.
+
 - TODO 5 asked "What did I just ask you?" in a fresh request. What happened? What does
   "the API is stateless" mean for a multi-turn conversation?
+The model didn't remember what was asked in previous request as the model doesn't store previous conversation. Every time the model is invoked, we need to provide the previous conversation to the model so that it can read the conversation and provide the response. It is upto the developer to build the agent that can provide previous conversation content in each model invocation to make it conversational.
 
 ## Step 2: tools
 - The model never runs a tool. So what does "tool calling" actually mean?

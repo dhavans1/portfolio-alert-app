@@ -20,6 +20,10 @@ import anthropic
 
 from tools import TOOLS, run_tool
 
+from dotenv import load_dotenv
+
+load_dotenv() # Load Anthropic API Key from .env file
+
 MODEL = os.environ.get("AGENT_MODEL", "claude-sonnet-5-5")
 MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "8"))
 
